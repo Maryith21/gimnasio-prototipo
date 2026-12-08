@@ -1,32 +1,5 @@
-// Utilidades de fechas (zona horaria de Bogotá) y reglas de negocio compartidas.
-const ZONA = 'America/Bogota';
-
-function hoy() {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(new Date()); // YYYY-MM-DD
-}
-function ahora() {
-  const f = new Intl.DateTimeFormat('sv-SE', { timeZone: ZONA, dateStyle: 'short', timeStyle: 'medium' });
-  return f.format(new Date()); // YYYY-MM-DD HH:MM:SS
-}
-function sumarDias(fechaISO, dias) {
-  const [a, m, d] = fechaISO.split('-').map(Number);
-  const f = new Date(Date.UTC(a, m - 1, d + dias));
-  return f.toISOString().slice(0, 10);
-}
-function fechaValida(s) {
-  return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s));
-}
-
-// El estado "efectivo" se calcula con la fecha: una membresía marcada como activa
-// cuyo vencimiento ya pasó se considera vencida.
-function estadoEfectivo(m) {
-  if (m.estado === 'suspendida') return 'suspendida';
-  if (m.estado === 'vencida' || m.vencimiento < hoy()) return 'vencida';
-  return 'activa';
-}
-
 // Recomendación basada en reglas (no usa aprendizaje automático), según el objetivo.
-const RECOMENDACIONES = {
+const REGLAS = {
   perdida_peso: {
     nombre: 'Rutina inicial: pérdida de peso',
     observaciones: 'Priorizar trabajo cardiovascular y circuitos de cuerpo completo, 3 a 4 días por semana.',
@@ -61,6 +34,26 @@ const RECOMENDACIONES = {
     ]
   }
 };
-const OBJETIVOS = Object.keys(RECOMENDACIONES);
+class RecomendadorRutinas {
+  #reglas;
 
-module.exports = { hoy, ahora, sumarDias, fechaValida, estadoEfectivo, RECOMENDACIONES, OBJETIVOS };
+  /** @param {object} reglas rutina inicial por cada objetivo válido */
+  constructor(reglas = REGLAS) {
+    this.#reglas = reglas;
+  }
+
+  objetivos() {
+    return Object.keys(this.#reglas);
+  }
+
+  esObjetivoValido(objetivo) {
+    return Object.hasOwn(this.#reglas, objetivo);
+  }
+
+  /** @returns {?object} la rutina sugerida, o null si el objetivo no existe */
+  recomendar(objetivo) {
+    return this.esObjetivoValido(objetivo) ? this.#reglas[objetivo] : null;
+  }
+}
+
+module.exports = { RecomendadorRutinas };

@@ -1,22 +1,5 @@
-// Capa de datos: SQLite (archivo local, sin servidor aparte).
-// Usa el módulo SQLite incluido en Node.js (node:sqlite, Node 22.13 o superior),
-// así no hay que compilar ni instalar ninguna dependencia nativa.
-const { DatabaseSync } = require('node:sqlite');
-const path = require('path');
-const fs = require('fs');
-
-function abrirDb(ruta) {
-  const destino = ruta || path.join(__dirname, '..', 'data', 'gimnasio.db');
-  if (destino !== ':memory:') fs.mkdirSync(path.dirname(destino), { recursive: true });
-  const db = new DatabaseSync(destino);
-  db.exec('PRAGMA foreign_keys = ON');
-  // Ejecuta varias sentencias como una sola unidad: o se guardan todas o ninguna.
-  db.transaction = (fn) => (...args) => {
-    db.exec('BEGIN');
-    try { const r = fn(...args); db.exec('COMMIT'); return r; }
-    catch (e) { db.exec('ROLLBACK'); throw e; }
-  };
-  db.exec(`
+// Tablas de la base de datos.
+const ESQUEMA = `
     CREATE TABLE IF NOT EXISTS usuarios (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       nombre TEXT NOT NULL,
@@ -83,11 +66,6 @@ function abrirDb(ruta) {
       ejercicio TEXT,
       carga_kg REAL
     );
-  `);
-  // Bases creadas con la versión anterior: agrega la columna si no existe.
-  const cols = db.prepare('PRAGMA table_info(rutinas)').all().map((c) => c.name);
-  if (!cols.includes('reemplaza_a')) db.exec('ALTER TABLE rutinas ADD COLUMN reemplaza_a INTEGER REFERENCES rutinas(id)');
-  return db;
-}
+`;
 
-module.exports = { abrirDb };
+module.exports = { ESQUEMA };

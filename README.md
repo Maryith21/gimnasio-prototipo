@@ -1,8 +1,14 @@
-# Gimnasio · Prototipo funcional
+# Gimnasio · Sistema de gestión (orientado a objetos)
 
 Sistema web para la **gestión de membresías, el control de acceso y el seguimiento de rutinas** en un gimnasio.
-Prototipo funcional de la Actividad 4 del curso Proyecto de Software (Universidad Iberoamericana), construido sobre
-la formulación de la Actividad 2.
+Entrega final del curso Proyecto de Software (Universidad Iberoamericana), implementada en JavaScript con
+programación orientada a objetos a partir de la formulación (Actividad 2) y el prototipo (Actividad 4).
+
+## Documentos del proyecto
+
+- [Documento final y manual técnico](docs/Documento_final_y_manual_tecnico.pdf)
+- [Actividad 2: formulación y planeación](docs/Actividad_2_Formulacion.pdf)
+- [Actividad 4: prototipo funcional](docs/Actividad_4_Prototipo.pdf)
 
 ## Funcionalidades
 
@@ -57,19 +63,22 @@ Para reiniciar los datos de demostración, detén el servidor y borra la carpeta
 npm test
 ```
 
-Ejecuta 13 pruebas de aceptación automatizadas (una por cada criterio de aceptación de la Actividad 2, más pruebas de
+Ejecuta 17 pruebas: 4 unitarias de las clases y 13 de aceptación (una por cada criterio de aceptación de la Actividad 2, más pruebas de
 seguridad, validaciones y las mejoras del refinamiento) contra una base de datos en memoria.
 
 ## Estructura
 
 ```
-src/db.js       esquema SQLite (node:sqlite)
-src/app.js      API REST (rutas, roles, reglas de negocio)
-src/util.js     fechas y reglas de recomendación
-src/seed.js     datos de demostración
-src/server.js   arranque del servidor
-public/         interfaz web (HTML, CSS y JavaScript sin frameworks)
-test/           pruebas de aceptación
+src/dominio/        clases del negocio: usuarios, membresías, rutinas, avances, errores
+src/servicios/      reglas que coordinan objetos y repositorios
+src/datos/          conexión, esquema y repositorios SQL
+src/http/           autorización y controladores de la API
+src/Aplicacion.js   ensamblaje de las capas
+src/seed.js         datos de demostración
+src/server.js       arranque del servidor
+public/js/          interfaz web: una clase por pantalla
+test/               pruebas de aceptación y unitarias
+docs/               documentos del proyecto
 ```
 
 ## Limitaciones del prototipo

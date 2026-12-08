@@ -2,8 +2,8 @@
 // Ejecutar con: npm test
 const test = require('node:test');
 const assert = require('node:assert');
-const { abrirDb } = require('../src/db');
-const { createApp } = require('../src/app');
+const { BaseDatos } = require('../src/datos/BaseDatos');
+const { Aplicacion } = require('../src/Aplicacion');
 const { sembrar } = require('../src/seed');
 
 let servidor, base;
@@ -23,9 +23,9 @@ async function login(email, password) {
 }
 
 test.before(async () => {
-  const db = abrirDb(':memory:');
-  sembrar(db);
-  servidor = createApp(db).listen(0);
+  const bd = new BaseDatos(':memory:');
+  sembrar(bd);
+  servidor = new Aplicacion(bd).crearServidor().listen(0);
   base = 'http://localhost:' + servidor.address().port;
   tokens.admin = await login('admin@gimnasio.test', 'Admin123*');
   tokens.entrenador = await login('entrenador@gimnasio.test', 'Entrena123*');
